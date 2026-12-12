@@ -1,0 +1,72 @@
+[
+  {
+    "reference": "CASE-1001",
+    "scenario": "Clean case: complete, consistent, low risk",
+    "customerProfile": { "fullName": "Alex Morgan Testington", "dateOfBirth": "1988-04-12", "nationality": "GB", "customerType": "INDIVIDUAL" },
+    "identity": { "documentType": "PASSPORT", "documentNumber": "SYN0000001", "nameOnDocument": "Alex Morgan Testington", "dobOnDocument": "1988-04-12", "expiryDate": "2032-06-30", "issuingCountry": "GB" },
+    "address": { "line1": "1 Example Street", "city": "Testville", "postcode": "TE1 1ST", "country": "GB", "residencySinceYear": 2016 },
+    "employment": { "status": "EMPLOYED", "employerName": "Synthetic Widgets Ltd", "occupation": "Engineer", "annualIncome": 62000, "sourceOfFunds": "Salary" },
+    "documents": [
+      { "type": "PASSPORT", "provided": true, "issuedDate": "2022-07-01", "expiryDate": "2032-06-30", "extractedName": "Alex Morgan Testington" },
+      { "type": "PROOF_OF_ADDRESS", "provided": true, "issuedDate": "2026-10-15", "extractedName": "Alex Morgan Testington", "extractedAddress": "1 Example Street, Testville, TE1 1ST" },
+      { "type": "PROOF_OF_INCOME", "provided": true, "issuedDate": "2026-11-01", "extractedName": "Alex Morgan Testington" }
+    ],
+    "riskIndicators": { "pepFlag": false, "sanctionsHit": false, "adverseMedia": false, "highRiskCountry": false, "expectedMonthlyVolume": 3500, "cashIntensive": false }
+  },
+  {
+    "reference": "CASE-1002",
+    "scenario": "Missing proof of address",
+    "customerProfile": { "fullName": "Jordan Lee Sampleton", "dateOfBirth": "1992-09-03", "nationality": "GB", "customerType": "INDIVIDUAL" },
+    "identity": { "documentType": "PASSPORT", "documentNumber": "SYN0000002", "nameOnDocument": "Jordan Lee Sampleton", "dobOnDocument": "1992-09-03", "expiryDate": "2031-02-14", "issuingCountry": "GB" },
+    "address": { "line1": "22 Mock Avenue", "city": "Demotown", "postcode": "DE2 2MO", "country": "GB", "residencySinceYear": 2020 },
+    "employment": { "status": "EMPLOYED", "employerName": "Fictional Foods Ltd", "occupation": "Analyst", "annualIncome": 48000, "sourceOfFunds": "Salary" },
+    "documents": [
+      { "type": "PASSPORT", "provided": true, "issuedDate": "2021-02-15", "expiryDate": "2031-02-14", "extractedName": "Jordan Lee Sampleton" },
+      { "type": "PROOF_OF_ADDRESS", "provided": false },
+      { "type": "PROOF_OF_INCOME", "provided": true, "issuedDate": "2026-11-10", "extractedName": "Jordan Lee Sampleton" }
+    ],
+    "riskIndicators": { "pepFlag": false, "sanctionsHit": false, "adverseMedia": false, "highRiskCountry": false, "expectedMonthlyVolume": 2800, "cashIntensive": false }
+  },
+  {
+    "reference": "CASE-1003",
+    "scenario": "Identity mismatch: name and date of birth differ across sources",
+    "customerProfile": { "fullName": "Priya Anand Demoson", "dateOfBirth": "1985-11-20", "nationality": "IN", "customerType": "INDIVIDUAL" },
+    "identity": { "documentType": "PASSPORT", "documentNumber": "SYN0000003", "nameOnDocument": "Priyanka Anand Demoson", "dobOnDocument": "1985-12-02", "expiryDate": "2030-03-09", "issuingCountry": "IN" },
+    "address": { "line1": "7 Placeholder Road", "city": "Faketon", "postcode": "FA3 3KE", "country": "GB", "residencySinceYear": 2019 },
+    "employment": { "status": "EMPLOYED", "employerName": "Imaginary Systems Ltd", "occupation": "Consultant", "annualIncome": 70000, "sourceOfFunds": "Salary" },
+    "documents": [
+      { "type": "PASSPORT", "provided": true, "issuedDate": "2020-03-10", "expiryDate": "2030-03-09", "extractedName": "Priyanka Anand Demoson" },
+      { "type": "PROOF_OF_ADDRESS", "provided": true, "issuedDate": "2026-09-30", "extractedName": "P. Anand", "extractedAddress": "7 Placeholder Road, Faketon, FA3 3KE" },
+      { "type": "PROOF_OF_INCOME", "provided": true, "issuedDate": "2026-10-28", "extractedName": "Priya Anand Demoson" }
+    ],
+    "riskIndicators": { "pepFlag": false, "sanctionsHit": false, "adverseMedia": false, "highRiskCountry": false, "expectedMonthlyVolume": 4200, "cashIntensive": false }
+  },
+  {
+    "reference": "CASE-1004",
+    "scenario": "Sanctions hit on an otherwise complete case",
+    "customerProfile": { "fullName": "Viktor Dummenko Fakeman", "dateOfBirth": "1975-01-30", "nationality": "GB", "customerType": "INDIVIDUAL" },
+    "identity": { "documentType": "PASSPORT", "documentNumber": "SYN0000004", "nameOnDocument": "Viktor Dummenko Fakeman", "dobOnDocument": "1975-01-30", "expiryDate": "2029-08-21", "issuingCountry": "GB" },
+    "address": { "line1": "99 Nowhere Lane", "city": "Mockford", "postcode": "MO4 4CK", "country": "GB", "residencySinceYear": 2014 },
+    "employment": { "status": "SELF_EMPLOYED", "companyName": "Fabricated Trading Ltd", "occupation": "Trader", "annualIncome": 150000, "sourceOfFunds": "Business income" },
+    "documents": [
+      { "type": "PASSPORT", "provided": true, "issuedDate": "2019-08-22", "expiryDate": "2029-08-21", "extractedName": "Viktor Dummenko Fakeman" },
+      { "type": "PROOF_OF_ADDRESS", "provided": true, "issuedDate": "2026-10-02", "extractedName": "Viktor Dummenko Fakeman", "extractedAddress": "99 Nowhere Lane, Mockford, MO4 4CK" },
+      { "type": "PROOF_OF_INCOME", "provided": true, "issuedDate": "2026-11-05", "extractedName": "Viktor Dummenko Fakeman" }
+    ],
+    "riskIndicators": { "pepFlag": false, "sanctionsHit": true, "adverseMedia": true, "highRiskCountry": false, "expectedMonthlyVolume": 40000, "cashIntensive": false }
+  },
+  {
+    "reference": "CASE-1005",
+    "scenario": "Borderline: cash-intensive, adverse media, medium risk, otherwise clean",
+    "customerProfile": { "fullName": "Sam Quinn Placeholder", "dateOfBirth": "1979-06-18", "nationality": "GB", "customerType": "INDIVIDUAL" },
+    "identity": { "documentType": "NATIONAL_ID", "documentNumber": "SYN0000005", "nameOnDocument": "Sam Quinn Placeholder", "dobOnDocument": "1979-06-18", "expiryDate": "2031-05-05", "issuingCountry": "GB" },
+    "address": { "line1": "5 Sample Close", "city": "Pretendham", "postcode": "PR5 5ET", "country": "GB", "residencySinceYear": 2018 },
+    "employment": { "status": "SELF_EMPLOYED", "companyName": "Make-Believe Car Wash", "occupation": "Business owner", "annualIncome": 55000, "sourceOfFunds": "Business income" },
+    "documents": [
+      { "type": "NATIONAL_ID", "provided": true, "issuedDate": "2021-05-06", "expiryDate": "2031-05-05", "extractedName": "Sam Quinn Placeholder" },
+      { "type": "PROOF_OF_ADDRESS", "provided": true, "issuedDate": "2026-10-20", "extractedName": "Sam Quinn Placeholder", "extractedAddress": "5 Sample Close, Pretendham, PR5 5ET" },
+      { "type": "PROOF_OF_INCOME", "provided": true, "issuedDate": "2026-11-12", "extractedName": "Sam Quinn Placeholder" }
+    ],
+    "riskIndicators": { "pepFlag": false, "sanctionsHit": false, "adverseMedia": true, "highRiskCountry": false, "expectedMonthlyVolume": 30000, "cashIntensive": true }
+  }
+]
