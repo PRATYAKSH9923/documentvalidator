@@ -7,7 +7,7 @@ import { createTestContext } from './helpers.js';
 function authApp(now: () => number = Date.now) {
   const ctx = createTestContext();
   const tokens = new TokenStore(60_000, now);
-  const app = createApp({ config: ctx.config, repos: ctx.repos, tokens, loginLimiter: new LoginLimiter(3, 60_000, now) });
+  const app = createApp({ config: ctx.config, repos: ctx.repos, supervisor: ctx.supervisor, tokens, loginLimiter: new LoginLimiter(3, 60_000, now) });
   return { app, tokens };
 }
 

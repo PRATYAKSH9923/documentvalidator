@@ -4,17 +4,21 @@ import { LoginLimiter, TokenStore } from './auth/tokenStore.js';
 import type { Config } from './config.js';
 import type { Repositories } from './db/repositories.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import type { Supervisor } from './orchestrator/supervisor.js';
 import { authRouter } from './routes/auth.js';
+import { casesRouter } from './routes/cases.js';
+import { runsRouter } from './routes/runs.js';
 
 export interface AppDeps {
   config: Config;
   repos: Repositories;
+  supervisor: Supervisor;
   tokens?: TokenStore;
   loginLimiter?: LoginLimiter;
 }
 
 export function createApp(deps: AppDeps): Express {
-  const { config, repos } = deps;
+  const { config, repos, supervisor } = deps;
   const tokens = deps.tokens ?? new TokenStore(config.TOKEN_TTL_MINUTES * 60_000);
   const loginLimiter = deps.loginLimiter ?? new LoginLimiter();
 
@@ -26,6 +30,8 @@ export function createApp(deps: AppDeps): Express {
     res.json({ status: 'ok' });
   });
   app.use('/api/auth', authRouter(repos, tokens, loginLimiter));
+  app.use('/api', casesRouter(repos, supervisor, tokens));
+  app.use('/api', runsRouter(repos, supervisor, tokens));
 
   app.use(notFound);
   app.use(errorHandler);
