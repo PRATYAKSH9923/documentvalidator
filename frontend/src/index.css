@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+@theme {
+  /* severity */
+  --color-sev-info: #6b7280;
+  --color-sev-low: #2563eb;
+  --color-sev-medium: #d97706;
+  --color-sev-high: #ea580c;
+  --color-sev-critical: #dc2626;
+  /* decision */
+  --color-dec-approve: #16a34a;
+  --color-dec-refer: #d97706;
+  --color-dec-reject: #dc2626;
+}

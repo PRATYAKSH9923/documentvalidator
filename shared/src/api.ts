@@ -186,6 +186,11 @@ export interface AuditResponse {
   events: AuditEventDto[];
 }
 
+export interface UploadConfigResponse {
+  chunkSize: number;
+  maxBytes: number;
+}
+
 export interface InitUploadResponse {
   uploadId: string;
   chunkSize: number;

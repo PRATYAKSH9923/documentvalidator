@@ -9,6 +9,11 @@ export function uploadsRouter(service: UploadService, tokens: TokenStore, config
   const router = Router();
   router.use(requireAuth(tokens), requireRole('ANALYST'));
 
+  // The client needs the chunk size before init, because init must state how many chunks it will send.
+  router.get('/uploads/config', (_req, res) => {
+    res.json({ chunkSize: config.MAX_CHUNK_BYTES, maxBytes: config.MAX_UPLOAD_BYTES });
+  });
+
   router.post('/uploads', (req, res) => {
     const body = InitUploadBody.parse(req.body);
     res.status(201).json(service.init(body, actorOf(req).username));

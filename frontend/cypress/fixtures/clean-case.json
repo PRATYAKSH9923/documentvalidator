@@ -1,0 +1,61 @@
+{
+  "reference": "UPLOAD-CLEAN-1",
+  "customerProfile": {
+    "fullName": "Alex Morgan Testington",
+    "dateOfBirth": "1988-04-12",
+    "nationality": "GB",
+    "customerType": "INDIVIDUAL"
+  },
+  "identity": {
+    "documentType": "PASSPORT",
+    "documentNumber": "SYN0000001",
+    "nameOnDocument": "Alex Morgan Testington",
+    "dobOnDocument": "1988-04-12",
+    "expiryDate": "2032-06-30",
+    "issuingCountry": "GB"
+  },
+  "address": {
+    "line1": "1 Example Street",
+    "city": "Testville",
+    "postcode": "TE1 1ST",
+    "country": "GB",
+    "residencySinceYear": 2016
+  },
+  "employment": {
+    "status": "EMPLOYED",
+    "employerName": "Synthetic Widgets Ltd",
+    "occupation": "Engineer",
+    "annualIncome": 62000,
+    "sourceOfFunds": "Salary"
+  },
+  "documents": [
+    {
+      "type": "PASSPORT",
+      "provided": true,
+      "issuedDate": "2022-07-01",
+      "expiryDate": "2032-06-30",
+      "extractedName": "Alex Morgan Testington"
+    },
+    {
+      "type": "PROOF_OF_ADDRESS",
+      "provided": true,
+      "issuedDate": "2026-10-15",
+      "extractedName": "Alex Morgan Testington",
+      "extractedAddress": "1 Example Street, Testville, TE1 1ST"
+    },
+    {
+      "type": "PROOF_OF_INCOME",
+      "provided": true,
+      "issuedDate": "2026-11-01",
+      "extractedName": "Alex Morgan Testington"
+    }
+  ],
+  "riskIndicators": {
+    "pepFlag": false,
+    "sanctionsHit": false,
+    "adverseMedia": false,
+    "highRiskCountry": false,
+    "expectedMonthlyVolume": 3500,
+    "cashIntensive": false
+  }
+}
