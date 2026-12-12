@@ -1,9 +1,23 @@
 import express, { type Express } from 'express';
 import cors from 'cors';
+import { LoginLimiter, TokenStore } from './auth/tokenStore.js';
 import type { Config } from './config.js';
+import type { Repositories } from './db/repositories.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { authRouter } from './routes/auth.js';
 
-export function createApp(config: Config): Express {
+export interface AppDeps {
+  config: Config;
+  repos: Repositories;
+  tokens?: TokenStore;
+  loginLimiter?: LoginLimiter;
+}
+
+export function createApp(deps: AppDeps): Express {
+  const { config, repos } = deps;
+  const tokens = deps.tokens ?? new TokenStore(config.TOKEN_TTL_MINUTES * 60_000);
+  const loginLimiter = deps.loginLimiter ?? new LoginLimiter();
+
   const app = express();
   app.use(cors({ origin: config.CORS_ORIGIN }));
   app.use(express.json({ limit: '100kb' }));
@@ -11,6 +25,7 @@ export function createApp(config: Config): Express {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  app.use('/api/auth', authRouter(repos, tokens, loginLimiter));
 
   app.use(notFound);
   app.use(errorHandler);
