@@ -25,6 +25,11 @@ export type RunStatus = z.infer<typeof RunStatus>;
 export const GateOutcome = z.enum(['AWAITING_HUMAN', 'AUTO_EXECUTED']);
 export type GateOutcome = z.infer<typeof GateOutcome>;
 
+export interface GateDecision {
+  outcome: GateOutcome;
+  reasons: string[];
+}
+
 export const SimulatedFailure = z.object({
   agent: AgentName,
   mode: z.enum(['THROW', 'MALFORMED', 'TIMEOUT']),
@@ -40,4 +45,5 @@ export interface WorkflowState {
   identityConsistency?: IdentityConsistencyOutput;
   riskAssessment?: RiskAssessmentOutput;
   recommendation?: RecommendationOutput;
+  gate?: GateDecision;
 }

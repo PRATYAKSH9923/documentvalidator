@@ -122,6 +122,11 @@ const json = (v: unknown): unknown => JSON.parse(str(v));
 export class Repositories {
   constructor(private readonly db: Db) {}
 
+  /** Run several writes atomically. */
+  transaction<T>(fn: () => T): T {
+    return this.db.transaction(fn)();
+  }
+
   // ---- cases ----
   insertCase(payload: OnboardingCase): CaseRecord {
     const id = randomUUID();
