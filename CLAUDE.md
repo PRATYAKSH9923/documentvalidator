@@ -33,6 +33,21 @@ Timed (60 min) interview exercise: a full-stack app where specialised AI agents 
 - Design so autonomy can be increased safely later (thresholds, confidence gates, policy config).
 - Synthetic data only. Never use real customer or banking information.
 
+## Plans and agreed decisions
+
+Detailed plans: `backend/PLAN.md` and `frontend/PLAN.md`. Read the relevant one before implementing. Do not start implementation until asked.
+
+- Monorepo with npm workspaces: `shared/` (`@dv/shared`, Zod schemas and API types), `backend/`, `frontend/`. Backend and frontend import from `shared` only, never from each other.
+- Backend: Express, SQLite (`better-sqlite3`), custom TypeScript supervisor, Vitest. Entry point is `backend/server.ts`, code under `backend/src/`.
+- LLM is mocked only, behind an `LlmClient` interface.
+- The three analysis agents run in parallel; Recommendation, policy gate and action run in sequence.
+- Autonomy: `HUMAN_APPROVAL_REQUIRED` always waits for a human. `EXCEPTION_ONLY` auto-executes a clear `APPROVE` or `REJECT`; `REFER`, agent failure, low confidence or conflicting signals go to a human.
+- Auth: login issues an ephemeral bearer token held in server memory; the browser keeps it in `sessionStorage`. One seeded `demo` user with both roles.
+- Case intake: seeded cases, a create-case form (`POST /api/cases`), or file upload. Files are always uploaded in chunks.
+- Run start returns `202` by default; the frontend uses `?wait=true` while agents are mocked. No interval polling for now (`VITE_RUN_POLL_MS=0`).
+- Frontend: Vite, React, Tailwind, TanStack Query, React Hook Form. Failure simulation is shown as one card per scenario.
+- Tests: Vitest for backend and frontend unit/component tests, Cypress for end-to-end. Use `data-testid` selectors in Cypress.
+
 ## Deliverables
 
 - Source code, setup instructions, `.env.example`

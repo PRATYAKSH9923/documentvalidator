@@ -166,17 +166,18 @@ Tokens are deliberately **not** stored in the database; they live in memory and 
 | POST | `/api/auth/logout` | any | Revoke the current token |
 | GET | `/api/auth/me` | any | Current user |
 | GET | `/api/cases`, `/api/cases/:id` | any | List and read cases |
+| POST | `/api/cases` | ANALYST | Create a case from the frontend form (JSON body); validates and stores only |
 | POST | `/api/uploads` | ANALYST | Start a chunked upload |
 | PUT | `/api/uploads/:id/chunks/:index` | ANALYST | Send one chunk (raw bytes) |
 | GET | `/api/uploads/:id` | ANALYST | Which chunks have arrived (for resume) |
 | POST | `/api/uploads/:id/complete` | ANALYST | Assemble, verify, and create the case or attach the file |
-| POST | `/api/cases/:id/runs` | ANALYST | Start a run `{ autonomyMode, simulateFailure? }` → `202 { runId }` |
+| POST | `/api/cases/:id/runs` | ANALYST | Start a run `{ autonomyMode, simulateFailure? }` → `202 { runId }`; with `?wait=true` → `201` and the finished run |
 | GET | `/api/cases/:id/runs` | any | Run history for a case |
 | GET | `/api/runs/:id` | any | Status, trace, agent findings, recommendation, gate outcome, action |
 | POST | `/api/runs/:id/decision` | REVIEWER | Human decision `{ decision, comment }`; only valid in `AWAITING_HUMAN`; reviewer comes from the token |
 | GET | `/api/runs/:id/audit` | any | Audit events |
 
-The run does not depend on the HTTP request that started it, so `POST /runs` returns `202` immediately and the frontend polls `GET /api/runs/:id` to watch the trace grow. Errors use one shape: `{ error: { code, message, details? } }`.
+The run does not depend on the HTTP request that started it, so by default `POST /runs` returns `202` immediately and a client can poll `GET /api/runs/:id` to watch the trace grow. While the agents are mocked a run takes milliseconds, so the frontend calls it with `?wait=true` and gets the finished run in one response; polling is switched on in the frontend when real, slower agents arrive. Errors use one shape: `{ error: { code, message, details? } }`.
 
 ### 7.1 Authentication (ephemeral tokens)
 - One seeded demo user, `demo`, holding both roles (`ANALYST` and `REVIEWER`) to keep the demo and the frontend simple. Password hashed with Node's built-in `scrypt`; the demo credentials are listed in the README.
@@ -186,7 +187,7 @@ The run does not depend on the HTTP request that started it, so `POST /runs` ret
 - Login gets a small in-memory attempt limiter.
 
 ### 7.2 Chunked upload
-Cases enter the system in two ways only: pick a seeded case, or upload a file. There is no endpoint that takes a whole case as one JSON request body.
+Cases enter the system in three ways: pick a seeded case, fill in the frontend form (`POST /api/cases`, a small JSON body), or upload a file. Files always go through the chunked route below, never as one request.
 
 How a 12 MB file travels: the browser never sends it as one request. It slices the file with `File.slice()` into 1 MB pieces and sends each piece as raw binary bytes (`application/octet-stream`, not JSON or base64, so there is no size inflation). A 12 MB file is therefore 1 small `init` request, 12 chunk requests of 1 MB each (a few can be in flight at once), and 1 `complete` request. If chunk 7 fails on a bad connection, only chunk 7 is sent again. The server writes each chunk straight to disk, so it never holds the whole file in memory.
 
@@ -203,9 +204,10 @@ Monorepo: one parent folder, one git repository, npm workspaces.
 
 ```
 DocumentValidator/              # repo root
-  package.json                  # workspaces: backend, frontend; root scripts (dev, test)
-  README.md  .gitignore
-  frontend/                     # out of scope for this plan
+  package.json                  # workspaces: shared, backend, frontend; root scripts (dev, test)
+  README.md  .gitignore  CLAUDE.md
+  shared/                       # @dv/shared: case.ts  contracts.ts  workflow.ts  api.ts
+  frontend/                     # see frontend/PLAN.md
   backend/
     server.ts                   # entry: load config, open db, start app
     package.json  tsconfig.json  vitest.config.ts  .env.example  PLAN.md
@@ -213,7 +215,6 @@ DocumentValidator/              # repo root
     src/
       app.ts                    # express app factory (used by tests)
       config.ts                 # env parsed with zod
-      domain/       case.ts  contracts.ts  workflow.ts
       agents/       agent.ts  documentCompleteness.ts  identityConsistency.ts  riskIndicator.ts  recommendation.ts  registry.ts
       llm/          llmClient.ts  mockLlmClient.ts
       orchestrator/ supervisor.ts  runAgent.ts  policy.ts
@@ -276,17 +277,18 @@ Synthetic data only; bearer-token auth with roles on every non-public route; tok
 | 3 | Execution | Independent work concurrent, dependent work sequential |
 | 4 | Human in the loop | Follows the requirement: always in `HUMAN_APPROVAL_REQUIRED`; only on exception in `EXCEPTION_ONLY` |
 | 5 | Agent ordering | Three analysis agents in parallel, then Recommendation |
-| 6 | Case intake | Seeded cases or file upload only; files go up in chunks (case JSON files and supporting documents) |
+| 6 | Case intake | Seeded cases, the frontend form, or file upload; files go up in chunks (case JSON files and supporting documents) |
 | 7 | Authentication | Login with ephemeral in-memory bearer tokens |
 | 8 | Repository layout | Monorepo: one parent folder with `backend/` and `frontend/` |
 | 9 | Entry file | `backend/server.ts` stays the entry point, code under `backend/src/` |
 | 10 | Clear-cut rejects | In `EXCEPTION_ONLY` a clear `REJECT` is executed with no human |
-| 11 | Starting a run | `202` + polling |
+| 11 | Starting a run | `202` by default; `?wait=true` returns the finished run and is what the frontend uses while agents are mocked |
 | 12 | Roles | One `demo` user with both roles, to save time; role checks stay in the code |
+| 13 | Shared contracts | Zod schemas live in a separate `shared/` package used by backend and frontend |
 
-### Assumptions I made from your last comments
+### Assumptions I made from your comments
 
 Tell me if either is wrong.
 
 1. **Roles.** I read "go for it, as we have lack of time" as choosing the simpler option: one demo user who can both start runs and decide them.
-2. **Upload.** I read "file upload only" as removing the endpoint that took a case as a plain JSON body. Supporting document files are stored and listed, but agents read the structured document details inside the case, not the file contents.
+2. **Supporting documents.** Uploaded document files are stored and listed, but agents read the structured document details inside the case, not the file contents.

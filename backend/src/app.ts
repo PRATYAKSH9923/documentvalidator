@@ -8,6 +8,8 @@ import type { Supervisor } from './orchestrator/supervisor.js';
 import { authRouter } from './routes/auth.js';
 import { casesRouter } from './routes/cases.js';
 import { runsRouter } from './routes/runs.js';
+import { uploadsRouter } from './routes/uploads.js';
+import { UploadService } from './uploads/uploadService.js';
 
 export interface AppDeps {
   config: Config;
@@ -15,6 +17,7 @@ export interface AppDeps {
   supervisor: Supervisor;
   tokens?: TokenStore;
   loginLimiter?: LoginLimiter;
+  uploads?: UploadService;
 }
 
 export function createApp(deps: AppDeps): Express {
@@ -32,6 +35,7 @@ export function createApp(deps: AppDeps): Express {
   app.use('/api/auth', authRouter(repos, tokens, loginLimiter));
   app.use('/api', casesRouter(repos, supervisor, tokens));
   app.use('/api', runsRouter(repos, supervisor, tokens));
+  app.use('/api', uploadsRouter(deps.uploads ?? new UploadService(repos, config), tokens, config));
 
   app.use(notFound);
   app.use(errorHandler);

@@ -34,6 +34,12 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next
     res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid request', details: err.issues } });
     return;
   }
+  // Client errors raised by body-parser (malformed JSON, payload too large, ...).
+  if (err instanceof Error && 'status' in err && typeof err.status === 'number' && err.status >= 400 && err.status < 500) {
+    const code = err.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST';
+    res.status(err.status).json({ error: { code, message: err.status === 413 ? 'Request body too large' : 'Malformed request' } });
+    return;
+  }
   console.error(err);
   res.status(500).json({ error: { code: 'INTERNAL', message: 'Internal server error' } });
 };

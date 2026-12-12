@@ -97,7 +97,7 @@ export interface UploadRecord {
   totalChunks: number;
   receivedChunks: number[];
   sha256: string;
-  status: 'IN_PROGRESS' | 'COMPLETED' | 'EXPIRED';
+  status: 'IN_PROGRESS' | 'ASSEMBLING' | 'COMPLETED' | 'EXPIRED';
   createdBy: string;
   createdAt: string;
 }
