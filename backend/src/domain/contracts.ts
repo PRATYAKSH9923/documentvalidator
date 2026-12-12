@@ -30,6 +30,15 @@ const resultBase = {
   summary: z.string().min(1),
 };
 
+/** Shape shared by every agent output. */
+export interface AgentResult {
+  agent: AgentName;
+  status: AgentStatus;
+  findings: Finding[];
+  confidence: number;
+  summary: string;
+}
+
 export const DocumentCompletenessOutput = z.object({
   agent: z.literal('DOCUMENT_COMPLETENESS'),
   ...resultBase,
