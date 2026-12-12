@@ -1,0 +1,12 @@
+{
+  "name": "document-validator",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["backend"],
+  "scripts": {
+    "dev": "npm run dev -w backend",
+    "seed": "npm run seed -w backend",
+    "typecheck": "npm run typecheck -w backend",
+    "test": "npm test -w backend"
+  }
+}
