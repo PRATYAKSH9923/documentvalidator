@@ -1,5 +1,5 @@
-import type { CaseDocument, CustomerType, DocumentType, OnboardingCase } from '../domain/case.js';
-import type { Finding, Severity } from '../domain/contracts.js';
+import type { CaseDocument, CustomerType, DocumentType, OnboardingCase } from '@dv/shared';
+import type { Finding, Severity } from '@dv/shared';
 
 /**
  * Deterministic "tools": pure rule checks that gather evidence for the agents.

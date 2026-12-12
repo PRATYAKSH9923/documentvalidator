@@ -1,4 +1,4 @@
-import type { Finding } from '../domain/contracts.js';
+import type { Finding } from '@dv/shared';
 import { severityRank } from '../agents/tools.js';
 import {
   AnalysisEvidence,

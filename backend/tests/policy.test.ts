@@ -6,7 +6,7 @@ import type {
   IdentityConsistencyOutput,
   RecommendationOutput,
   RiskAssessmentOutput,
-} from '../src/domain/contracts.js';
+} from '@dv/shared';
 import { evaluateGate, type PolicyConfig } from '../src/orchestrator/policy.js';
 
 const policy: PolicyConfig = { autoMinConfidence: 0.8, autoExecutableDecisions: ['APPROVE', 'REJECT'] };

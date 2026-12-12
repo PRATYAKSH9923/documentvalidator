@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { CaseDocument, CustomerType } from '../domain/case.js';
-import { DocumentCompletenessOutput, type Finding } from '../domain/contracts.js';
+import { CaseDocument, CustomerType } from '@dv/shared';
+import { DocumentCompletenessOutput, type Finding } from '@dv/shared';
 import { asRecord, failureBase, type Agent } from './agent.js';
 import { findExpired, findMissing, requiredDocumentsFor } from './tools.js';
 

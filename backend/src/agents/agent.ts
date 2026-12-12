@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
-import type { AgentName, AgentResult, AgentStatus, Finding } from '../domain/contracts.js';
-import type { SimulatedFailure, WorkflowState } from '../domain/workflow.js';
+import type { AgentName, AgentResult, AgentStatus, Finding } from '@dv/shared';
+import type { SimulatedFailure, WorkflowState } from '@dv/shared';
 import type { LlmClient } from '../llm/llmClient.js';
 
 export interface AgentContext {

@@ -5,7 +5,7 @@ import {
   RecommendationOutput,
   RiskAssessmentOutput,
   type Decision,
-} from '../domain/contracts.js';
+} from '@dv/shared';
 import { RecommendationJudgement } from '../llm/llmClient.js';
 import { failureBase, type Agent } from './agent.js';
 import { severityRank } from './tools.js';

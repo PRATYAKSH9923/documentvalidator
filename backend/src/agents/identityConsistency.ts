@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { CaseDocument, OnboardingCase } from '../domain/case.js';
-import { IdentityConsistencyOutput, type Finding } from '../domain/contracts.js';
+import { CaseDocument, OnboardingCase } from '@dv/shared';
+import { IdentityConsistencyOutput, type Finding } from '@dv/shared';
 import { asRecord, failureBase, type Agent } from './agent.js';
 import { addressToString, compareNames, normalise } from './tools.js';
 

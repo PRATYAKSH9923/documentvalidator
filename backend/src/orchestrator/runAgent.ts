@@ -1,6 +1,6 @@
 import type { Agent } from '../agents/agent.js';
-import type { AgentResult } from '../domain/contracts.js';
-import type { SimulatedFailure, WorkflowState } from '../domain/workflow.js';
+import type { AgentResult } from '@dv/shared';
+import type { SimulatedFailure, WorkflowState } from '@dv/shared';
 import type { ExecutionStatus, Repositories } from '../db/repositories.js';
 import type { LlmClient } from '../llm/llmClient.js';
 

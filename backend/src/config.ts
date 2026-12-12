@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
-import { Decision } from './domain/contracts.js';
+import { Decision } from '@dv/shared';
 
 const ConfigSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),

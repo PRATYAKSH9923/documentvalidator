@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AutonomyMode, SimulatedFailure } from '../src/domain/workflow.js';
+import type { AutonomyMode, SimulatedFailure } from '@dv/shared';
 import { RunStateError } from '../src/orchestrator/errors.js';
 import { createTestContext } from './helpers.js';
 

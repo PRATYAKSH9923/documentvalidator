@@ -127,4 +127,33 @@ describe('API', () => {
     const risk = body.agents.find((a: { agent: string }) => a.agent === 'RISK_INDICATOR');
     expect(risk).toMatchObject({ state: 'FAILED', attempts: 3 });
   });
+
+  it('creates a case, rejects invalid and duplicate payloads', async () => {
+    const { app, caseByRef } = setup();
+    const token = await login(app);
+    const auth = { Authorization: 'Bearer ' + token };
+    const { id: _id, ...sample } = (await request(app).get('/api/cases/' + caseByRef('CASE-1001').id).set(auth)).body.case;
+    const fresh = { ...sample, reference: 'CASE-NEW-1' };
+    delete (fresh as Record<string, unknown>)['onboardingStatus'];
+
+    const created = await request(app).post('/api/cases').set(auth).send(fresh);
+    expect(created.status).toBe(201);
+    expect((await request(app).post('/api/cases').set(auth).send(fresh)).status).toBe(409);
+    const invalid = await request(app).post('/api/cases').set(auth).send({ reference: 'X' });
+    expect(invalid.status).toBe(422);
+    expect(invalid.body.error.code).toBe('INVALID_CASE');
+  });
+
+  it('returns the finished run with ?wait=true', async () => {
+    const { app, caseByRef } = setup();
+    const token = await login(app);
+    const auth = { Authorization: 'Bearer ' + token };
+    const res = await request(app)
+      .post('/api/cases/' + caseByRef('CASE-1001').id + '/runs?wait=true')
+      .set(auth)
+      .send({ autonomyMode: 'EXCEPTION_ONLY' });
+    expect(res.status).toBe(200);
+    const run = await request(app).get('/api/runs/' + res.body.runId).set(auth);
+    expect(['COMPLETED', 'AWAITING_HUMAN']).toContain(run.body.run.status);
+  });
 });

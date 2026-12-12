@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { actorOf, requireAuth, requireRole } from '../auth/middleware.js';
 import type { TokenStore } from '../auth/tokenStore.js';
 import type { ExecutionRecord, Repositories } from '../db/repositories.js';
-import { AgentName, Decision } from '../domain/contracts.js';
+import { AgentName, Decision } from '@dv/shared';
 import { NotFoundError } from '../orchestrator/errors.js';
 import type { Supervisor } from '../orchestrator/supervisor.js';
 

@@ -1,5 +1,5 @@
-import type { Decision, RecommendationOutput, AnalysisOutput } from '../domain/contracts.js';
-import type { AutonomyMode, GateDecision } from '../domain/workflow.js';
+import type { Decision, RecommendationOutput, AnalysisOutput } from '@dv/shared';
+import type { AutonomyMode, GateDecision } from '@dv/shared';
 import { severityRank } from '../agents/tools.js';
 
 /** Everything that controls how much the system may do on its own. Configuration, not code. */

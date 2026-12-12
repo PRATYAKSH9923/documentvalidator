@@ -1,5 +1,5 @@
-import type { OnboardingStatus } from '../domain/case.js';
-import type { Decision } from '../domain/contracts.js';
+import type { OnboardingStatus } from '@dv/shared';
+import type { Decision } from '@dv/shared';
 import type { Repositories } from '../db/repositories.js';
 
 export const SYSTEM_ACTOR = 'system:auto-policy';

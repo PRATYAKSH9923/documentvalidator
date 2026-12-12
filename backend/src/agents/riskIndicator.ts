@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { OnboardingCase } from '../domain/case.js';
-import { RiskAssessmentOutput, type Finding } from '../domain/contracts.js';
+import { OnboardingCase } from '@dv/shared';
+import { RiskAssessmentOutput, type Finding } from '@dv/shared';
 import { asRecord, failureBase, type Agent } from './agent.js';
 import { levelForScore, RISK_RULES } from './tools.js';
 

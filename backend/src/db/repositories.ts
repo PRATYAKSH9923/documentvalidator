@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { Db } from './db.js';
-import { OnboardingCase, type OnboardingStatus } from '../domain/case.js';
-import type { AgentName, Decision } from '../domain/contracts.js';
-import type { AutonomyMode, GateOutcome, RunStatus } from '../domain/workflow.js';
+import { OnboardingCase, type OnboardingStatus } from '@dv/shared';
+import type { AgentName, Decision } from '@dv/shared';
+import type { AutonomyMode, GateOutcome, RunStatus } from '@dv/shared';
 
 const now = (): string => new Date().toISOString();
 

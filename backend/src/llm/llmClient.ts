@@ -6,8 +6,8 @@ import {
   Finding,
   IdentityConsistencyOutput,
   RiskAssessmentOutput,
-} from '../domain/contracts.js';
-import type { SimulatedFailure } from '../domain/workflow.js';
+} from '@dv/shared';
+import type { SimulatedFailure } from '@dv/shared';
 
 /** What an analysis agent hands the model: the evidence its deterministic tools gathered. */
 export const AnalysisEvidence = z.object({

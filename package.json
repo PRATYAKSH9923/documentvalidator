@@ -2,11 +2,16 @@
   "name": "document-validator",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["backend"],
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
   "scripts": {
     "dev": "npm run dev -w backend",
+    "dev:web": "npm run dev -w frontend",
     "seed": "npm run seed -w backend",
-    "typecheck": "npm run typecheck -w backend",
-    "test": "npm test -w backend"
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm test -w backend && npm test -w frontend"
   }
 }

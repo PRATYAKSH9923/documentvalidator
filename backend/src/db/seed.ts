@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import { loadConfig } from '../config.js';
 import { hashPassword } from '../auth/password.js';
-import { OnboardingCase } from '../domain/case.js';
+import { OnboardingCase } from '@dv/shared';
 import { openDb } from './db.js';
 import { Repositories } from './repositories.js';
 
