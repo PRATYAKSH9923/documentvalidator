@@ -2,7 +2,7 @@
 
 Specialised AI agents review a **synthetic** banking onboarding case and produce a consolidated `APPROVE` / `REJECT` / `REFER` recommendation. A supervisor coordinates the agents, a policy gate decides whether a human must sign off, and every step is persisted as an audit trail.
 
-> **Status:** the backend is complete and tested. The React frontend is **not built yet** (`frontend/` is empty). Everything below describes the backend and its HTTP API; the trace, findings and outcome are all available from `GET /api/runs/:id`.
+> **Status:** the backend (Node + TypeScript + SQLite), the shared contracts package and the React frontend are all built and tested. Run them as two separate services (API on port 4000, web app on port 5173).
 
 All data is synthetic. No real customer or banking information is used anywhere.
 
@@ -11,15 +11,29 @@ All data is synthetic. No real customer or banking information is used anywhere.
 Requires Node 20+.
 
 ```bash
-npm install                      # installs the backend workspace
+npm install                      # installs all workspaces (shared, backend, frontend)
 cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 npm run seed                     # creates backend/data/app.db with 5 sample cases and the demo user
-npm run dev                      # API on http://localhost:4000
-npm test                         # 41 automated tests
-npm run typecheck                # strict TypeScript, no `any`
+npm run dev                      # starts both services as separate processes
+npm test                         # backend and frontend unit/API/component tests
+npm run typecheck                # strict TypeScript across shared, backend and frontend
 ```
 
+Each service also runs on its own:
+
+| Command | Service | URL |
+|---|---|---|
+| `npm run dev:api` | Backend API | http://localhost:4000 |
+| `npm run dev:web` | React frontend (Vite) | http://localhost:5173 |
+
+In development the frontend proxies `/api` to the backend, so no CORS setup is needed. To point it at another backend, set `VITE_DEV_PROXY_TARGET`; if you change the frontend port, update `CORS_ORIGIN` in `backend/.env`.
+
+Browser end-to-end tests (Cypress) start their own backend and frontend on separate ports (4001 and 5174) with a throw-away database: `npm run e2e -w frontend`.
+
 No API key is needed: the LLM is a deterministic mock behind an `LlmClient` interface.
+
+**Shared `node_modules`.** There is a single `node_modules/` at the repository root, not one per package. The repo is an npm workspace (`shared`, `backend`, `frontend`), and one `npm install` at the root installs everything. This is deliberate for a demo: the backend and frontend use the same versions of common dependencies (`zod`, `typescript`, `vitest`) and `@dv/shared` is linked locally with no publishing step. A production setup would give each service its own dependency tree and lockfile, and publish or version `shared` separately.
 
 Demo login (synthetic, seeded): username `demo`, password `demo-password`. The user holds both roles, `ANALYST` (start runs, upload) and `REVIEWER` (decide).
 
@@ -39,7 +53,7 @@ Add `"simulateFailure":{"agent":"RISK_INDICATOR","mode":"THROW","failAttempts":3
 ## Architecture
 
 ```
-frontend/ (planned)          backend/
+frontend/  (port 5173)       backend/  (port 4000)
   React + TS   ──HTTP──▶  routes ─▶ Supervisor ─▶ runAgent ─▶ Agent ─▶ tools + LlmClient
                             │            │            │
                             │            ├─▶ policy gate ─▶ ActionExecutor (only writer of case status)
@@ -48,7 +62,7 @@ frontend/ (planned)          backend/
                                  human_decisions, actions, audit_events, uploads, users
 ```
 
-- **Zod schemas are the single source of truth.** Every agent input and output is defined in `src/domain/` as a schema; TypeScript types are inferred from it, and the same schema validates at runtime.
+- **Zod schemas are the single source of truth.** The case, every agent input and output, and the API request and response shapes are defined once in the `@dv/shared` package (`shared/src`). TypeScript types are inferred from the schemas, the same schemas validate at runtime, and both backend and frontend import them, so the two sides cannot drift apart.
 - **Clear separation.** `src/agents` (what agents think), `src/orchestrator` (workflow, retries, policy), `src/actions` (the only code that changes onboarding status), `src/routes` (HTTP only), `src/db` (persistence).
 
 ## Agent responsibilities
@@ -95,17 +109,33 @@ All routes except health and login need `Authorization: Bearer <token>`. Errors 
 | GET | `/api/health` | public | Liveness |
 | POST | `/api/auth/login` · `/logout` · GET `/me` | public / any | Ephemeral bearer-token session |
 | GET | `/api/cases`, `/api/cases/:id` | any | List and read cases |
-| POST | `/api/cases/:id/runs` | ANALYST | Start a run `{ autonomyMode, simulateFailure? }` → `202 { runId }` |
+| POST | `/api/cases` | ANALYST | Create a case from the form; validated against the shared schema (`422` invalid, `409` duplicate reference). No analysis runs at creation |
+| POST | `/api/cases/:id/runs` | ANALYST | Start a run `{ autonomyMode, simulateFailure? }` → `202 { runId }`; with `?wait=true` it responds `200` once the run has settled |
 | GET | `/api/cases/:id/runs` | any | Run history |
 | GET | `/api/runs/:id` | any | Status, execution trace, per-agent findings, recommendation, gate, human decision, action |
 | POST | `/api/runs/:id/decision` | REVIEWER | `{ decision, comment? }`; only while `AWAITING_HUMAN` (else 409) |
 | GET | `/api/runs/:id/audit` | any | Append-only audit events |
+| GET | `/api/uploads/config` | ANALYST | Chunk size and maximum file size the client must use |
 | POST | `/api/uploads` | ANALYST | Start a chunked upload |
 | PUT | `/api/uploads/:id/chunks/:index` | ANALYST | One chunk, raw `application/octet-stream` |
 | GET | `/api/uploads/:id` | ANALYST | Received chunks (for resume) |
 | POST | `/api/uploads/:id/complete` | ANALYST | Assemble, verify size and SHA-256, create cases or attach the file |
 
-Cases enter the system two ways only: the seeded samples, or a file uploaded in chunks (`CASE_JSON`, or a `SUPPORTING_DOCUMENT` attached to a case). Chunks are sent in any order, re-sending is idempotent, and only missing chunks need resending. Invalid case content is rejected with `422` and Zod issues and nothing is inserted.
+Cases enter the system three ways: the seeded samples, the create-case form (`POST /api/cases`), or a file uploaded in chunks (`CASE_JSON`, or a `SUPPORTING_DOCUMENT` attached to a case). Chunks are sent in any order, re-sending is idempotent, and only missing chunks need resending. Invalid case content is rejected with `422` and Zod issues and nothing is inserted.
+
+## Frontend
+
+React 18 + TypeScript (strict), Vite, React Router, TanStack Query for server state, React Hook Form with the shared Zod schema for validation, and Tailwind CSS. Every screen talks to the real HTTP API through one typed client.
+
+| Page | What it does |
+|---|---|
+| `/login` | Sign in with the demo user |
+| `/cases` | List the cases with their onboarding status; upload a case JSON file in chunks |
+| `/cases/new` | Create a case with a validated form |
+| `/cases/:id` | Case details, run history, supporting-document upload, and the start-review panel where you choose the autonomy mode (and optionally simulate an agent failure) |
+| `/runs/:id` | The review screen: workflow strip, the execution trace with attempts and timings, each agent's findings, the recommendation with its cited rationale, the policy-gate outcome and reasons, the human decision panel when a decision is required, the resulting action, and the audit log |
+
+Tests: Vitest and React Testing Library for components and pages, and Cypress specs under `frontend/cypress/e2e` covering login, cases, upload, both review modes, the decision flow and the sample scenarios.
 
 ## Persistence and audit
 
@@ -120,11 +150,14 @@ Sample cases: `CASE-1001` clean approve · `CASE-1002` missing proof of address 
 - Full persistence and audit trail; simulated failures for demonstration
 - Token auth with roles, scrypt password hashing, login rate limit
 - Chunked, resumable, checksum-verified upload
-- 41 tests: supervisor, policy and guardrails, auth, upload, and end-to-end API
+- React frontend: login, case list, create-case form, chunked upload dialog, start review in either mode, execution trace, per-agent findings, recommendation, gate outcome, human decision, action and audit log
+- Shared, runtime-validated contracts used by both services
+- Tests: 43 backend tests (supervisor, policy and guardrails, auth, upload, end-to-end API), 56 frontend tests, and Cypress end-to-end specs
 
 ## Known limitations
 
-- **No frontend yet.** The execution trace, findings and outcome UI is not built; the API serves everything it needs.
+- The frontend has no production build or hosting setup: it is run with the Vite dev server and its `/api` proxy. There is no Docker or deployment configuration.
+- Run progress is not pushed live over WebSockets or server-sent events. The mock agents finish in about a second, so by default the UI fetches the run once; set `VITE_RUN_POLL_MS` (for example `1500`) to make it poll until the run reaches a terminal state.
 - The LLM is a deterministic mock. It exercises the pipeline realistically but does not reason about free text. A real provider is one class behind `LlmClient`.
 - Agents read structured document metadata in the case, not the bytes of uploaded files (no OCR or extraction).
 - Runs execute in-process: a server restart mid-run leaves the run in its last recorded state. Tokens are in memory and vanish on restart. Rate limiting is in memory and per process.
